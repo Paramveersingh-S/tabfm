@@ -1950,6 +1950,11 @@ class TabFMClassifier(ClassifierMixin, BaseEstimator):
     self.nnls_beta = nnls_beta
     self.calibration_lambda = calibration_lambda
     self.min_rows_for_single_val_split = min_rows_for_single_val_split
+    if hasattr(self.model, "is_classifier") and not self.model.is_classifier:
+      raise ValueError(
+          "A classification model checkpoint is required for TabFMClassifier, "
+          "but a regression checkpoint was provided."
+      )
     if self.average_logits and self.enable_nnls:
       raise ValueError("average_logits and enable_nnls cannot both be True.")
     if self.max_num_rows is not None and self.enable_nnls:
@@ -2814,6 +2819,11 @@ class TabFMRegressor(RegressorMixin, BaseEstimator):
     self.enable_nnls = enable_nnls
     self.nnls_beta = nnls_beta
     self.min_rows_for_single_val_split = min_rows_for_single_val_split
+    if hasattr(self.model, "is_classifier") and self.model.is_classifier:
+      raise ValueError(
+          "A regression model checkpoint is required for TabFMRegressor, "
+          "but a classification checkpoint was provided."
+      )
     if self.max_num_rows is not None and self.enable_nnls:
       raise ValueError(
           "max_num_rows and enable_nnls cannot both be set at this time."
